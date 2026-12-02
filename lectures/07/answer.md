@@ -74,11 +74,30 @@ REPORT RequestId: 497b07af-6bd0-4b0b-a9ec-ffd1416416cb    Duration: 4712.05 ms  
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
+- どこまで進んだか：基礎
+- やったこと：演習で使用したログの確認
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+動作：ログで確かめたこと（時刻：2026-12-02T01:43:45.325000+00:00、使ったモデル：us.amazon.nova-lite-v1:0、トークン数："inputTokens": 7, "outputTokens": 287, "totalTokens": 294、実行時間：Duration: 4712.05 ms ）
+公開範囲：CloudFrontのURLは誰でもアクセスできるがallowed_emailsに登録したメールアドレスしかログインできない。API Gatewayのエンドポイントが公開されているが、Cognitoによる認証が必要で未ログインではHTTP 401になる。画面から新規サインアップはできない。ログインしないとチャットアプリが使用できない。
+構成：
+     - 画面の配信（CDN）：Amazon CloudFront（`aws_cloudfront_distribution.website`）
+     - 画面ファイルの保存：Amazon S3（`aws_s3_bucket.website`）
+     - 利用者の認証：Amazon Cognito（`aws_cognito_user_pool.chatbot`、`aws_cognito_user_pool_client.chatbot`）
+     - API の入口：Amazon API Gateway（`aws_api_gateway_rest_api.chatbot`）
+     - アプリの処理：AWS Lambda（Python）（`aws_lambda_function.chat`）
+     - 回答の生成：Amazon Bedrock（Amazon Nova Lite）
+     - ログ：Amazon CloudWatch Logs（`aws_cloudwatch_log_group.chat_lambda`）
+月額試算：
+     - 使用モデル：Amazon Nova Lite（`us.amazon.nova-lite-v1:0`）
+     - 料金単価：入力 $0.06／100万トークン、出力 $0.24／100万トークン
+     - 1回あたりのトークン数：入力7、出力287（Lambdaログの実測値）
+     - 月間質問回数：20,000回（100人 × 1日10回 × 月20日と仮定）
+     - 計算式：
+     - 1回あたり： (7 × 0.06 + 287 × 0.24) ÷ 1,000,000 ＝ $0.0000693
+     - 月額：$0.0000693 × 20,000回 ＝ **約$1.39**
+     - 前提・注意点：1回あたりのトークン数は今回のログの実測値を使用した概算。Lambda、API Gateway、CloudFront、S3、CloudWatch Logsなどの料金は含まない。
+- AI ツールを使った箇所と、自分で確かめた範囲：月額試算の計算方法と結果。計算式を確認し検算した。
+- 気づき・疑問：同じ利用者が複数回質問する場合、過去の会話履歴も入力トークンに含まれるため、1回あたりの入力トークン数が増加し、今回の試算額より実際の料金が高くなる可能性があると考えた。
 
 ### 実装 の記録
 
