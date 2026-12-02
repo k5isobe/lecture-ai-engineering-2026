@@ -4,23 +4,71 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：E2GQ7QZRJMAPV0
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+Using model: us.amazon.nova-lite-v1:0
+Bedrock response: {"output": {"message": {"content": [{"text": "私は、多岐にわたる質問に対して回答したり、情報を提供したりすることができます。具体的には以下のようなことができます：\n\n1. **情報提供**：科学、技術、歴史、文化、芸術など様々なトピックに関する情報を提供します。\n2. **質問への回答**：具体的な質問に対して答えを提供します。\n3. **アドバイス**：一般的なアドバイスやヒント（例：勉強法、健康管理、プログラミングなど）を提供します。\n4. **言語翻訳**：複数の言語間での翻訳を行います。\n5. **テキスト生成**：物語、エッセイ、詩、マーケティングコピーなどを作成します。\n6. **学習支援**：数学、物理、化学、言語学習などに関する質問に答え、理解を深めます。\n7. **技術サポート**：プログラミング言語（Python、JavaScript、C++など）、Web開発、データ分析などの技術的な質問に対応します。\n8. **レシピの提供**：料理や飲み物のレシピを提案します。\n9. **エンターテイメント**：ジョーク、トリビア、映画や本の推薦などを提供します。\n\n何か特定のニーズや質問があれば、お知らせください！"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 7, "outputTokens": 287, "totalTokens": 294, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+REPORT RequestId: 497b07af-6bd0-4b0b-a9ec-ffd1416416cb    Duration: 4712.05 ms    Billed Duration: 5080 ms        Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 367.31 ms
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：今回は入力7トークン、出力287トークンで回答が生成された。実際の運用では、利用回数や入出力トークン数によって料金が変わるため、コスト管理も重要だと感じた。
 
 ## 宿題
 
